@@ -78,6 +78,17 @@ const GUIDE_REST =
 
   `Savol yoki xato topsangiz, shu botga yozing ✉️`;
 
+export const BTN_INSTAGRAM = "📸 Instagram sahifasi";
+export const BTN_FOLLOWED = "✅ Obuna bo'ldim";
+
+export const INSTAGRAM_PROMPT =
+  `📸 Dasturni yuklab olishdan oldin <b>Instagram sahifamizga obuna bo'ling</b> — ` +
+  `yangi versiyalar va foydali maslahatlar o'sha yerda chiqadi.\n\n` +
+  `1️⃣ «${BTN_INSTAGRAM}» tugmasini bosib, obuna bo'ling.\n` +
+  `2️⃣ Keyin «${BTN_FOLLOWED}» tugmasini bosing — dastur darhol yuboriladi.`;
+
+export const THANKS_FOLLOWED = "Rahmat! Dastur yuborilmoqda…";
+
 export const NO_FILE_YET =
   "⏳ Dastur fayli hali botga yuklanmagan. Birozdan keyin qayta urinib ko'ring.";
 
