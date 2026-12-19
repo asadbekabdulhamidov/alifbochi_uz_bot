@@ -23,6 +23,8 @@ const adminIds = new Set(
   (process.env.ADMIN_IDS ?? '').split(',').map((s) => Number(s.trim())).filter(Boolean),
 );
 const downloadUrl = process.env.DOWNLOAD_URL?.trim() || '';
+// Ixtiyoriy: yuklashdan oldin Instagram'ga obuna bo'lishni so'rash. Bo'sh bo'lsa, so'ralmaydi.
+const instagramUrl = process.env.INSTAGRAM_URL?.trim() || '';
 const store = await new Store(process.env.DATA_DIR?.trim() || 'data').load();
 
 const isAdmin = (ctx) => adminIds.has(ctx.from?.id);
@@ -63,8 +65,29 @@ async function sendApp(ctx) {
   await ctx.reply(t.guide(app?.fileName), { ...HTML, reply_markup: mainKeyboard });
 }
 
-bot.command(['yuklab', 'download'], sendApp);
-bot.hears(t.BTN_DOWNLOAD, sendApp);
+// Instagram obunasini Telegram tekshira olmaydi (ochiq API yo'q), shuning uchun foydalanuvchi
+// so'ziga ishonamiz: "Obuna bo'ldim" bosilgach fayl yuboriladi va keyingi safar so'ralmaydi.
+const FOLLOWED_CB = 'ig_followed';
+
+async function requestDownload(ctx) {
+  if (!instagramUrl || isAdmin(ctx) || store.hasFollowed(ctx.from.id)) return sendApp(ctx);
+  await ctx.reply(t.INSTAGRAM_PROMPT, {
+    ...HTML,
+    reply_markup: new InlineKeyboard().url(t.BTN_INSTAGRAM, instagramUrl).row().text(t.BTN_FOLLOWED, FOLLOWED_CB),
+  });
+}
+
+bot.callbackQuery(FOLLOWED_CB, async (ctx) => {
+  await ctx.answerCallbackQuery(t.THANKS_FOLLOWED);
+  const firstTime = !store.hasFollowed(ctx.from.id);
+  await store.markFollowed(ctx.from.id);
+  // Tugmalarni olib tashlaymiz, ikki marta bosilmasin.
+  await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => {});
+  if (firstTime) await sendApp(ctx);
+});
+
+bot.command(['yuklab', 'download'], requestDownload);
+bot.hears(t.BTN_DOWNLOAD, requestDownload);
 
 const sendGuide = (ctx) => ctx.reply(t.guide(store.app?.fileName), { ...HTML, reply_markup: mainKeyboard });
 bot.command(['yoriqnoma', 'guide'], sendGuide);

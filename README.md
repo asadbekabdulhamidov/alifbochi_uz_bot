@@ -17,6 +17,15 @@ Shuning uchun:
 Yangi versiya chiqqanda shunchaki yangi zip'ni botga yuboring (izohiga masalan
 `Versiya 0.2` deb yozing). Zaxira sifatida `.env` da `DOWNLOAD_URL` (masalan GitHub Releases havolasi) berish mumkin.
 
+### Instagram'ga obuna (ixtiyoriy)
+
+`INSTAGRAM_URL` berilsa (masalan `https://instagram.com/sahifangiz`), foydalanuvchi
+«📥 Dasturni yuklab olish» ni bosganda bot avval Instagram havolasini va
+«✅ Obuna bo'ldim» tugmasini ko'rsatadi; fayl shu tugma bosilgandan keyin yuboriladi.
+Instagram obunani tekshirishga ochiq API bermaydi, shuning uchun bu foydalanuvchi
+so'ziga ishonadi. Tugmani bosganlar `data/state.json` da eslab qolinadi va qayta so'ralmaydi.
+Adminlardan so'ralmaydi. `INSTAGRAM_URL` bo'sh bo'lsa, fayl darhol yuboriladi.
+
 ## 1. Bot yaratish (@BotFather)
 
 1. Telegram'da **@BotFather** ni oching → `/newbot`.
@@ -43,7 +52,7 @@ Keyin `OchiqAlifbo.zip` ni botga yuboring — «✅ Saqlandi» chiqadi. Tayyor.
 
 ## 3. Serverda (Coolify / Docker)
 
-Dockerfile tayyor. Environment Variables: `BOT_TOKEN`, `ADMIN_IDS` (ixtiyoriy `DOWNLOAD_URL`).
+Dockerfile tayyor. Environment Variables: `BOT_TOKEN`, `ADMIN_IDS` (ixtiyoriy `DOWNLOAD_URL`, `INSTAGRAM_URL`).
 `/app/data` papkasini **doimiy hajm (volume)** qilib ulang, aks holda qayta deploy'da
 fayl ma'lumoti o'chib ketadi va zip'ni botga qayta yuborishga to'g'ri keladi.
 Bot long polling bilan ishlaydi: domen yoki port kerak emas. Bir vaqtda faqat

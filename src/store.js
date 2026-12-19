@@ -47,6 +47,18 @@ export class Store {
     return this.save();
   }
 
+  // Instagram'ga obuna bo'ldim tugmasini bosganlar qayta so'ralmaydi.
+  hasFollowed(userId) {
+    return Boolean(this.state.users[userId]?.followedAt);
+  }
+
+  markFollowed(userId) {
+    const u = (this.state.users[userId] ??= { firstSeen: new Date().toISOString() });
+    if (u.followedAt) return this.saving;
+    u.followedAt = new Date().toISOString();
+    return this.save();
+  }
+
   countDownload() {
     this.state.downloads += 1;
     return this.save();

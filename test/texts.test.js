@@ -38,3 +38,29 @@ test('ombor saqlaydi va qayta o\'qiydi', async () => {
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('Instagram: obuna bo\'lgan foydalanuvchi eslab qolinadi', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'alifbo-bot-'));
+  try {
+    const s = await new Store(dir).load();
+    await s.touchUser({ id: 7 });
+    assert.equal(s.hasFollowed(7), false);
+    await s.markFollowed(7);
+    await s.markFollowed(8); // touchUser qilinmagan foydalanuvchi ham
+    const s2 = await new Store(dir).load();
+    assert.equal(s2.hasFollowed(7), true);
+    assert.equal(s2.hasFollowed(8), true);
+    assert.equal(s2.hasFollowed(9), false);
+    assert.ok(s2.state.users[7].firstSeen);
+    assert.equal(s2.stats().users, 2);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('Instagram so\'rovi matni tugmalarni eslatadi', () => {
+  assert.ok(t.INSTAGRAM_PROMPT.length < 4096);
+  assert.ok(t.INSTAGRAM_PROMPT.includes(t.BTN_FOLLOWED));
+  assert.ok(t.INSTAGRAM_PROMPT.includes(t.BTN_INSTAGRAM));
+  assert.ok(Buffer.byteLength(t.THANKS_FOLLOWED) <= 200); // answerCallbackQuery chegarasi
+});
